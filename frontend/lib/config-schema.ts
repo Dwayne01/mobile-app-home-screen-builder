@@ -26,10 +26,21 @@ export const ctaSchema = z.object({
   textColor: z.string().regex(hexColorRegex, "Invalid hex color"),
 });
 
+export const sectionKeySchema = z.enum(["carousel", "textSection", "cta"]);
+
+export type SectionKey = z.infer<typeof sectionKeySchema>;
+
+export const SECTION_LABELS: Record<SectionKey, string> = {
+  carousel: "Carousel",
+  textSection: "Text Section",
+  cta: "CTA",
+};
+
 export const homeConfigSchema = z.object({
   carousel: carouselSchema,
   textSection: textSectionSchema,
   cta: ctaSchema,
+  sectionOrder: z.array(sectionKeySchema).default(["carousel", "textSection", "cta"]),
 });
 
 export type CarouselImage = z.infer<typeof carouselImageSchema>;
@@ -52,6 +63,7 @@ export const defaultHomeConfig: HomeConfig = {
     backgroundColor: "#1976d2",
     textColor: "#ffffff",
   },
+  sectionOrder: ["carousel", "textSection", "cta"],
 };
 
 export function createCarouselImage(overrides?: Partial<CarouselImage>): CarouselImage {

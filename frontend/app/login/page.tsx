@@ -9,49 +9,32 @@ import {
   Paper,
   TextField,
   Typography,
-  Alert,
   Link as MuiLink,
   CircularProgress,
 } from "@mui/material";
 import NextLink from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+import { useLogin } from "@/hooks/useAuth";
 
 export default function LoginPage() {
   const router = useRouter();
   const { setAuth } = useAuth();
+  const loginMutation = useLogin();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setError(null);
-    setLoading(true);
-
-    try {
-      const res = await fetch(`${API_BASE}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message ?? data.error ?? "Login failed");
+    loginMutation.mutate(
+      { email, password },
+      {
+        onSuccess: (data) => {
+          setAuth(data.token, data.user);
+          router.push("/");
+        },
       }
-
-      setAuth(data.token, data.user);
-      router.push("/");
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
+    );
   }
 
   return (
@@ -64,12 +47,6 @@ export default function LoginPage() {
           <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ mb: 3 }}>
             Log in to the Home Screen Builder
           </Typography>
-
-          {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {error}
-            </Alert>
-          )}
 
           <Box component="form" onSubmit={handleSubmit} noValidate>
             <TextField
@@ -98,10 +75,10 @@ export default function LoginPage() {
               variant="contained"
               fullWidth
               size="large"
-              disabled={loading || !email || !password}
+              disabled={loginMutation.isPending || !email || !password}
               sx={{ mt: 2, mb: 2 }}
             >
-              {loading ? <CircularProgress size={24} color="inherit" /> : "Log In"}
+              {loginMutation.isPending ? <CircularProgress size={24} color="inherit" /> : "Log In"}
             </Button>
           </Box>
 

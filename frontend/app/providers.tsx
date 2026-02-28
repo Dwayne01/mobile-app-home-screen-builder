@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { BuilderProvider } from "@/contexts/BuilderContext";
+import { ToastProvider } from "@/contexts/ToastContext";
 
 const theme = createTheme({
   palette: {
@@ -29,9 +30,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <AuthProvider>
-          <BuilderProvider>{children}</BuilderProvider>
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <BuilderProvider>{children}</BuilderProvider>
+          </AuthProvider>
+        </ToastProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

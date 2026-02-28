@@ -14,40 +14,44 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Snackbar,
 } from "@mui/material";
 import RestoreIcon from "@mui/icons-material/Restore";
+import PreviewIcon from "@mui/icons-material/Preview";
 import { useRevisions } from "@/hooks/useRevisions";
 import { useRestoreRevision } from "@/hooks/useHomeScreenMutations";
 import { usePublishRevision } from "@/hooks/useHomeScreenMutations";
+import { useRevision } from "@/hooks/useRevision";
+import { useToast } from "@/contexts/ToastContext";
 import { useState } from "react";
+import type { HomeConfig } from "@/lib/config-schema";
+import { DeviceFrame } from "@/components/preview/DeviceFrame";
 
 export function RevisionsList() {
   const { data: revisions, isLoading, isError, error } = useRevisions();
   const restoreMutation = useRestoreRevision();
   const publishMutation = usePublishRevision();
-  const [snack, setSnack] = useState<{ message: string; severity: "success" | "error" } | null>(null);
+  const { showSuccess, showError } = useToast();
   const [restoreTarget, setRestoreTarget] = useState<string | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<{ id: string; version: number } | null>(null);
+
+  const { data: reviewData, isLoading: reviewLoading } = useRevision(reviewTarget?.id ?? null);
 
   const handleRestoreClick = (revisionId: string) => setRestoreTarget(revisionId);
+
   const handleRestoreConfirm = () => {
     if (!restoreTarget) return;
     restoreMutation.mutate(restoreTarget, {
       onSuccess: () => {
-        setSnack({ message: "Revision restored", severity: "success" });
+        showSuccess("Revision restored");
         setRestoreTarget(null);
       },
-      onError: (e) => {
-        setSnack({ message: e.message || "Restore failed", severity: "error" });
-        setRestoreTarget(null);
-      },
+      onError: () => setRestoreTarget(null),
     });
   };
 
   const handlePublish = (revisionId: string) => {
     publishMutation.mutate(revisionId, {
-      onSuccess: () => setSnack({ message: "Published", severity: "success" }),
-      onError: (e) => setSnack({ message: e.message || "Publish failed", severity: "error" }),
+      onSuccess: () => showSuccess("Published"),
     });
   };
 
@@ -82,8 +86,26 @@ export function RevisionsList() {
         {revisions.map((rev) => (
           <ListItem
             key={rev.id}
-            secondaryAction={
-              <Box className="flex gap-1">
+            sx={{ flexWrap: "wrap", gap: 1 }}
+          >
+            <ListItemText
+              primary={`Version ${rev.version}`}
+              secondary={new Date(rev.createdAt).toLocaleString()}
+              sx={{ flex: "1 1 auto", minWidth: 0 }}
+            />
+            {rev.isPublished && (
+              <Chip label="Published" color="primary" size="small" />
+            )}
+            <Box className="flex gap-1 flex-shrink-0">
+              <Button
+                size="small"
+                startIcon={<PreviewIcon />}
+                onClick={() => setReviewTarget({ id: rev.id, version: rev.version })}
+                aria-label={`Review revision ${rev.version}`}
+              >
+                Review
+              </Button>
+              {!rev.isPublished && (
                 <Button
                   size="small"
                   startIcon={<RestoreIcon />}
@@ -93,27 +115,19 @@ export function RevisionsList() {
                 >
                   Restore
                 </Button>
-                {!rev.isPublished && (
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    onClick={() => handlePublish(rev.id)}
-                    disabled={publishMutation.isPending}
-                    aria-label={`Publish revision ${rev.version}`}
-                  >
-                    Publish
-                  </Button>
-                )}
-              </Box>
-            }
-          >
-            <ListItemText
-              primary={`Version ${rev.version}`}
-              secondary={new Date(rev.createdAt).toLocaleString()}
-            />
-            {rev.isPublished && (
-              <Chip label="Published" color="primary" size="small" sx={{ ml: 1 }} />
-            )}
+              )}
+              {!rev.isPublished && (
+                <Button
+                  size="small"
+                  variant="outlined"
+                  onClick={() => handlePublish(rev.id)}
+                  disabled={publishMutation.isPending}
+                  aria-label={`Publish revision ${rev.version}`}
+                >
+                  Publish
+                </Button>
+              )}
+            </Box>
           </ListItem>
         ))}
       </List>
@@ -134,18 +148,37 @@ export function RevisionsList() {
           </Button>
         </DialogActions>
       </Dialog>
-      {snack && (
-        <Snackbar
-          open
-          autoHideDuration={4000}
-          onClose={() => setSnack(null)}
-          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        >
-          <Alert onClose={() => setSnack(null)} severity={snack.severity}>
-            {snack.message}
-          </Alert>
-        </Snackbar>
-      )}
+      <Dialog
+        open={!!reviewTarget}
+        onClose={() => setReviewTarget(null)}
+        maxWidth="sm"
+        fullWidth
+        aria-labelledby="review-dialog-title"
+      >
+        <DialogTitle id="review-dialog-title">
+          Review — Version {reviewTarget?.version}
+        </DialogTitle>
+        <DialogContent>
+          {reviewLoading ? (
+            <Box className="flex justify-center p-4">
+              <CircularProgress size={24} />
+            </Box>
+          ) : reviewData ? (
+            <RevisionPreview config={reviewData.config} />
+          ) : null}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setReviewTarget(null)}>Close</Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+}
+
+function RevisionPreview({ config }: { config: HomeConfig }) {
+  return (
+    <Box className="flex justify-center pt-2">
+      <DeviceFrame config={config} maxHeight={550} />
     </Box>
   );
 }

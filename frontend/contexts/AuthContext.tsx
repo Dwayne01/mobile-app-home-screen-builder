@@ -9,7 +9,6 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { setAuthTokenForApi } from "@/lib/api";
 
 type User = { id: string; email: string; role: string } | null;
 
@@ -27,6 +26,7 @@ const TOKEN_KEY = "auth_token";
 const USER_KEY = "auth_user";
 
 const PUBLIC_PATHS = ["/login", "/register"];
+const OPEN_PATHS = ["/login", "/register", "/preview"];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -52,7 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(u ?? null);
     if (t) {
       localStorage.setItem(TOKEN_KEY, t);
-      setAuthTokenForApi(t);
     } else {
       localStorage.removeItem(TOKEN_KEY);
     }
@@ -68,16 +67,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/login");
   }, [setAuth, router]);
 
-  // Sync token to API layer on mount
+  // Redirect unauthenticated users to login, authenticated users away from auth pages
   useEffect(() => {
-    if (token) {
-      setAuthTokenForApi(token);
-    }
-  }, [token]);
-
-  // Redirect unauthenticated users to login, authenticated users away from public pages
-  useEffect(() => {
-    if (!token && !PUBLIC_PATHS.includes(pathname)) {
+    if (!token && !OPEN_PATHS.includes(pathname)) {
       router.replace("/login");
     } else if (token && PUBLIC_PATHS.includes(pathname)) {
       router.replace("/");

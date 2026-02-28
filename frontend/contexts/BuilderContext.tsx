@@ -7,13 +7,14 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import type { HomeConfig } from "@/lib/config-schema";
+import type { HomeConfig, SectionKey } from "@/lib/config-schema";
 import { defaultHomeConfig } from "@/lib/config-schema";
 
 type BuilderContextValue = {
   draftConfig: HomeConfig;
   updateDraft: (config: HomeConfig | ((prev: HomeConfig) => HomeConfig)) => void;
   setDraft: (config: HomeConfig) => void;
+  reorderSections: (newOrder: SectionKey[]) => void;
 };
 
 const BuilderContext = createContext<BuilderContextValue | null>(null);
@@ -34,8 +35,12 @@ export function BuilderProvider({ children }: { children: ReactNode }) {
     setDraftConfig(config);
   }, []);
 
+  const reorderSections = useCallback((newOrder: SectionKey[]) => {
+    setDraftConfig((prev) => ({ ...prev, sectionOrder: newOrder }));
+  }, []);
+
   return (
-    <BuilderContext.Provider value={{ draftConfig, updateDraft, setDraft }}>
+    <BuilderContext.Provider value={{ draftConfig, updateDraft, setDraft, reorderSections }}>
       {children}
     </BuilderContext.Provider>
   );

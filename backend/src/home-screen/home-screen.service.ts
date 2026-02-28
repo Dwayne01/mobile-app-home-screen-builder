@@ -68,6 +68,20 @@ export class HomeScreenService {
     });
   }
 
+  async getRevision(revisionId: string): Promise<{ id: string; version: number; config: HomeConfig; createdAt: Date } | null> {
+    const homeScreen = await this.getOrCreateHomeScreen();
+    const revision = await this.prisma.homeScreenRevision.findFirst({
+      where: { id: revisionId, homeScreenId: homeScreen.id },
+    });
+    if (!revision) return null;
+    return {
+      id: revision.id,
+      version: revision.version,
+      config: revision.config as HomeConfig,
+      createdAt: revision.createdAt,
+    };
+  }
+
   async saveRevision(config: HomeConfig): Promise<SaveRevisionResponseDto> {
     const homeScreen = await this.getOrCreateHomeScreen();
     const last = await this.prisma.homeScreenRevision.findFirst({

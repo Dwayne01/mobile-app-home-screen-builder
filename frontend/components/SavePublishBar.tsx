@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { Button, Chip, Snackbar, Alert, Box } from "@mui/material";
+import { useMemo } from "react";
+import { Button, Chip, Box } from "@mui/material";
 import SaveIcon from "@mui/icons-material/Save";
 import PublishIcon from "@mui/icons-material/Publish";
 import { useBuilder } from "@/contexts/BuilderContext";
 import { useHomeScreen } from "@/hooks/useHomeScreen";
 import { useSaveConfig, usePublishRevision } from "@/hooks/useHomeScreenMutations";
+import { useToast } from "@/contexts/ToastContext";
 
 function useHasUnsavedChanges(): boolean {
   const { draftConfig } = useBuilder();
@@ -24,7 +25,7 @@ export function SavePublishBar() {
   const { data: homeData } = useHomeScreen();
   const saveMutation = useSaveConfig();
   const publishMutation = usePublishRevision();
-  const [snack, setSnack] = useState<{ message: string; severity: "success" | "error" } | null>(null);
+  const { showSuccess } = useToast();
 
   const latestRevisionId = useMemo(
     () => saveMutation.data?.revisionId ?? homeData?.latestRevision?.id ?? null,
@@ -33,15 +34,13 @@ export function SavePublishBar() {
 
   const handleSave = () => {
     saveMutation.mutate(draftConfig, {
-      onSuccess: () => setSnack({ message: "Saved successfully", severity: "success" }),
-      onError: (e) => setSnack({ message: e.message || "Save failed", severity: "error" }),
+      onSuccess: () => showSuccess("Saved successfully"),
     });
   };
 
   const handlePublish = (revisionId: string) => {
     publishMutation.mutate(revisionId, {
-      onSuccess: () => setSnack({ message: "Published successfully", severity: "success" }),
-      onError: (e) => setSnack({ message: e.message || "Publish failed", severity: "error" }),
+      onSuccess: () => showSuccess("Published successfully"),
     });
   };
 
@@ -68,18 +67,6 @@ export function SavePublishBar() {
       >
         {publishMutation.isPending ? "Publishing…" : "Publish latest"}
       </Button>
-      {snack && (
-        <Snackbar
-          open
-          autoHideDuration={4000}
-          onClose={() => setSnack(null)}
-          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        >
-          <Alert onClose={() => setSnack(null)} severity={snack.severity}>
-            {snack.message}
-          </Alert>
-        </Snackbar>
-      )}
     </Box>
   );
 }

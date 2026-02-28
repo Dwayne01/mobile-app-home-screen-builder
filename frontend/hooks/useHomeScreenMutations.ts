@@ -2,10 +2,11 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
-import { apiFetch } from "@/lib/api";
+import { api } from "@/lib/api-client";
 import type { HomeConfig } from "@/lib/config-schema";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBuilder } from "@/contexts/BuilderContext";
+import { useToast } from "@/contexts/ToastContext";
 
 type SaveResponse = { revisionId: string };
 
@@ -13,45 +14,37 @@ export function useSaveConfig() {
   const queryClient = useQueryClient();
   const { token } = useAuth();
   const { setDraft } = useBuilder();
+  const { showError } = useToast();
 
   return useMutation({
-    mutationFn: async (data: HomeConfig) => {
-      const res = await apiFetch<SaveResponse>(
-        "/home-screen/revisions",
-        {
-          method: "POST",
-          body: JSON.stringify({ data }),
-        },
-        token
-      );
-      return res;
-    },
+    mutationFn: (data: HomeConfig) =>
+      api.post<SaveResponse>("/home-screen/revisions", { data }, { token }),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.homeScreen });
       queryClient.invalidateQueries({ queryKey: queryKeys.revisions });
       setDraft(variables);
     },
+    onError: (e) => showError(e.message || "Save failed"),
   });
 }
 
 export function usePublishRevision() {
   const queryClient = useQueryClient();
   const { token } = useAuth();
+  const { showError } = useToast();
 
   return useMutation({
-    mutationFn: async (revisionId: string) => {
-      await apiFetch(
+    mutationFn: (revisionId: string) =>
+      api.post(
         `/home-screen/revisions/${encodeURIComponent(revisionId)}/publish`,
-        {
-          method: "POST",
-        },
-        token
-      );
-    },
+        undefined,
+        { token }
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.homeScreen });
       queryClient.invalidateQueries({ queryKey: queryKeys.revisions });
     },
+    onError: (e) => showError(e.message || "Publish failed"),
   });
 }
 
@@ -61,22 +54,21 @@ export function useRestoreRevision() {
   const queryClient = useQueryClient();
   const { token } = useAuth();
   const { setDraft } = useBuilder();
+  const { showError } = useToast();
 
   return useMutation({
-    mutationFn: async (revisionId: string) => {
-      const res = await apiFetch<RestoreResponse>(
+    mutationFn: (revisionId: string) =>
+      api.post<RestoreResponse>(
         `/home-screen/revisions/${encodeURIComponent(revisionId)}/restore`,
-        {
-          method: "POST",
-        },
-        token
-      );
-      return res;
-    },
+        undefined,
+        { token }
+      ),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.homeScreen });
       queryClient.invalidateQueries({ queryKey: queryKeys.revisions });
       setDraft(data.config);
     },
+    onError: (e) => showError(e.message || "Restore failed"),
   });
 }
+

@@ -35,6 +35,15 @@ export class HomeScreenController {
     return this.homeScreenService.getRevisionsList();
   }
 
+  @Get("revisions/:revisionId")
+  async getRevision(@Param("revisionId") revisionId: string) {
+    const revision = await this.homeScreenService.getRevision(revisionId);
+    if (!revision) {
+      throw new NotFoundException({ error: "Revision not found" });
+    }
+    return revision;
+  }
+
   @Post("revisions")
   @UseGuards(RolesGuard)
   @Roles("EDITOR")
