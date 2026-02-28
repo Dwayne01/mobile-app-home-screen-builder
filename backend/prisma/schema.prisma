@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+////////////////////////
+// USER (AUTHENTICATION)
+////////////////////////
+
+enum UserRole {
+  VIEWER
+  EDITOR
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      UserRole @default(VIEWER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+////////////////////////
+// HOME SCREEN ROOT
+////////////////////////
+
+model HomeScreen {
+  id   String @id @default(uuid())
+  name String @default("Default Home Screen")
+
+  publishedRevisionId String?             @unique
+  publishedRevision   HomeScreenRevision? @relation("PublishedRevision", fields: [publishedRevisionId], references: [id])
+
+  revisions HomeScreenRevision[] @relation("Revisions")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+////////////////////////
+// REVISION
+////////////////////////
+
+model HomeScreenRevision {
+  id          String  @id @default(uuid())
+  version     Int
+  isPublished Boolean @default(false)
+
+  homeScreenId String
+  homeScreen   HomeScreen  @relation("Revisions", fields: [homeScreenId], references: [id], onDelete: Cascade)
+  publishedBy  HomeScreen? @relation("PublishedRevision")
+
+  config Json
+
+  createdAt DateTime @default(now())
+
+  @@unique([homeScreenId, version])
+  @@index([homeScreenId])
+}
