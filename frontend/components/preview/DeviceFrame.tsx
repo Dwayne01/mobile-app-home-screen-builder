@@ -8,8 +8,8 @@ import { ConfigPreview } from "./ConfigPreview";
 import type { HomeConfig } from "@/lib/config-schema";
 
 const DEVICES = [
-  { label: "Mobile", icon: <SmartphoneIcon fontSize="small" />, width: 375, height: 667 },
-  { label: "Tablet", icon: <TabletIcon fontSize="small" />, width: 600, height: 800 },
+  { label: "Mobile", icon: <SmartphoneIcon fontSize="small" />, width: 280, height: 500 },
+  { label: "Tablet", icon: <TabletIcon fontSize="small" />, width: 450, height: 600 },
 ] as const;
 
 interface DeviceFrameProps {

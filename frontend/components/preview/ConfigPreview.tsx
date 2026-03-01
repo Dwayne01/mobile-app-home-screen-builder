@@ -13,7 +13,7 @@ export function ConfigPreview({ config }: ConfigPreviewProps) {
     config.sectionOrder ?? defaultHomeConfig.sectionOrder;
 
   return (
-    <Box className="flex flex-col h-full overflow-auto">
+    <Box className="flex flex-col min-h-full">
       {sectionOrder.map((key) => {
         switch (key) {
           case "carousel":
@@ -69,8 +69,13 @@ function CarouselSection({ config }: ConfigPreviewProps) {
 
 function TextSectionPreview({ config }: ConfigPreviewProps) {
   const { textSection } = config;
+  const hasDescription =
+    textSection.description &&
+    textSection.description !== "<p><br></p>" &&
+    textSection.description !== "";
+
   return (
-    <Box className="p-4 flex-1">
+    <Box className="p-4" sx={{ overflowWrap: "break-word", wordBreak: "break-word" }}>
       <Typography
         variant="h6"
         sx={{ color: textSection.titleColor }}
@@ -78,9 +83,61 @@ function TextSectionPreview({ config }: ConfigPreviewProps) {
       >
         {textSection.title || "Title"}
       </Typography>
-      <Typography variant="body2" sx={{ color: textSection.descriptionColor }}>
-        {textSection.description || "Description"}
-      </Typography>
+      {hasDescription ? (
+        <Box
+          sx={{
+            color: textSection.descriptionColor,
+            fontSize: "0.875rem",
+            lineHeight: 1.6,
+            overflowWrap: "break-word",
+            wordBreak: "break-word",
+            "& p": { margin: 0, marginBottom: "0.25em" },
+            "& p:last-child": { marginBottom: 0 },
+            "& strong": { fontWeight: 700 },
+            "& em": { fontStyle: "italic" },
+            "& u": { textDecoration: "underline" },
+            "& a": { color: "inherit", textDecoration: "underline" },
+            "& ul, & ol": {
+              margin: "0.25em 0",
+              paddingLeft: "1.5em",
+              listStylePosition: "outside",
+            },
+            "& ul": { listStyleType: "disc" },
+            "& ol": { listStyleType: "decimal" },
+            "& li": { marginBottom: "0.15em", display: "list-item" },
+            "& li[data-list='ordered']": { listStyleType: "decimal" },
+            "& li[data-list='bullet']": { listStyleType: "disc" },
+            "& h1": { fontSize: "1.5rem", fontWeight: 700, margin: "0.5em 0 0.25em" },
+            "& h2": { fontSize: "1.25rem", fontWeight: 700, margin: "0.5em 0 0.25em" },
+            "& h3": { fontSize: "1.1rem", fontWeight: 600, margin: "0.4em 0 0.2em" },
+            "& blockquote": {
+              borderLeft: "3px solid",
+              borderColor: "divider",
+              paddingLeft: "0.75em",
+              margin: "0.5em 0",
+              fontStyle: "italic",
+            },
+            "& pre": {
+              backgroundColor: "grey.100",
+              borderRadius: 1,
+              padding: "0.5em",
+              fontSize: "0.8rem",
+              overflowX: "auto",
+            },
+            "& code": {
+              backgroundColor: "grey.100",
+              borderRadius: "3px",
+              padding: "0.1em 0.3em",
+              fontSize: "0.85em",
+            },
+          }}
+          dangerouslySetInnerHTML={{ __html: textSection.description }}
+        />
+      ) : (
+        <Typography variant="body2" sx={{ color: textSection.descriptionColor }}>
+          Description
+        </Typography>
+      )}
     </Box>
   );
 }
