@@ -57,8 +57,8 @@ export async function apiRequest<T = unknown>(
 
   if (!res.ok) {
     const message =
-      (data as Record<string, string>).error ??
       (data as Record<string, string>).message ??
+      (data as Record<string, string>).error ??
       res.statusText ??
       "Request failed";
     throw new ApiError(message, res.status);

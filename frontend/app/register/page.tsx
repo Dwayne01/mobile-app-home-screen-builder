@@ -11,6 +11,7 @@ import {
   Typography,
   Link as MuiLink,
   CircularProgress,
+  Alert,
 } from "@mui/material";
 import NextLink from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -61,6 +62,12 @@ export default function RegisterPage() {
           <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ mb: 3 }}>
             Register for the Home Screen Builder
           </Typography>
+
+          {registerMutation.isError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {registerMutation.error?.message || "Registration failed. Please try again."}
+            </Alert>
+          )}
 
           <Box component="form" onSubmit={handleSubmit} noValidate>
             <TextField

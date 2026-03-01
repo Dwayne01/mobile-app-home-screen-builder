@@ -11,6 +11,7 @@ import {
   Typography,
   Link as MuiLink,
   CircularProgress,
+  Alert,
 } from "@mui/material";
 import NextLink from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
@@ -47,6 +48,12 @@ export default function LoginPage() {
           <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ mb: 3 }}>
             Log in to the Home Screen Builder
           </Typography>
+
+          {loginMutation.isError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {loginMutation.error?.message || "Invalid email or password. Please try again."}
+            </Alert>
+          )}
 
           <Box component="form" onSubmit={handleSubmit} noValidate>
             <TextField

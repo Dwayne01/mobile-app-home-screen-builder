@@ -2,7 +2,7 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, Divider } from "@mui/material";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import type { SectionKey } from "@/lib/config-schema";
 import { SECTION_LABELS } from "@/lib/config-schema";
@@ -32,19 +32,33 @@ export function SortableSectionWrapper({ id, children }: SortableSectionWrapperP
 
   return (
     <Box ref={setNodeRef} style={style} {...attributes}>
+      <Divider sx={{ mb: 2 }} />
       <Box className="flex items-center gap-2 mb-2">
         <Box
           ref={setActivatorNodeRef}
           {...listeners}
+          role="button"
+          tabIndex={0}
           sx={{
             cursor: "grab",
             display: "flex",
             alignItems: "center",
             color: "text.secondary",
-            "&:hover": { color: "text.primary" },
+            touchAction: "none",
+            minWidth: 44,
+            minHeight: 44,
+            justifyContent: "center",
+            borderRadius: 1,
+            "&:hover": { color: "text.primary", bgcolor: "action.hover" },
             "&:active": { cursor: "grabbing" },
+            "&:focus-visible": {
+              outline: "2px solid",
+              outlineColor: "primary.main",
+              outlineOffset: 2,
+            },
           }}
           aria-label={`Drag to reorder ${SECTION_LABELS[id]}`}
+          aria-roledescription="sortable"
         >
           <DragIndicatorIcon fontSize="small" />
         </Box>

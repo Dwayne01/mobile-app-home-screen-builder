@@ -102,8 +102,9 @@ function SortableImageRow({
             ref={setActivatorNodeRef}
             {...listeners}
             {...attributes}
-            sx={{ cursor: "grab", touchAction: "none" }}
+            sx={{ cursor: "grab", touchAction: "none", minWidth: 44, minHeight: 44, "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 } }}
             aria-label={`Drag to reorder image ${index + 1}`}
+            aria-roledescription="sortable"
           >
             <DragIndicatorIcon />
           </IconButton>
@@ -114,7 +115,8 @@ function SortableImageRow({
             size="small"
             color="error"
             onClick={handleDeleteClick}
-            aria-label="Remove image"
+            aria-label={`Remove image ${index + 1}`}
+            sx={{ minWidth: 44, minHeight: 44 }}
           >
             <DeleteOutlineIcon />
           </IconButton>
