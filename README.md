@@ -207,7 +207,7 @@ The `sectionOrder` array controls the visual order of sections in the preview an
 
 ## Database Seed
 
-Running the seed script (`pnpm db:seed` inside `backend/`) performs two actions:
+Running the seed script (`npm run db:seed` inside `backend/`) performs two actions:
 
 1. **Creates an admin user** (if one does not already exist):
 
@@ -225,11 +225,11 @@ Running the seed script (`pnpm db:seed` inside `backend/`) performs two actions:
 
 ## Prerequisites
 
-| Dependency             | Minimum version                      |
-| ---------------------- | ------------------------------------ |
-| **Node.js**            | 18+                                  |
-| **pnpm** (recommended) | 8+ (npm/yarn also work)              |
-| **PostgreSQL**         | 14+ (must be running and accessible) |
+| Dependency     | Minimum version                      |
+| -------------- | ------------------------------------ |
+| **Node.js**    | 18+                                  |
+| **npm**        | 9+ (comes with Node.js)              |
+| **PostgreSQL** | 14+ (must be running and accessible) |
 
 ---
 
@@ -267,11 +267,11 @@ cd mobile-app-home-screen-builder
 ```bash
 # Backend
 cd backend
-pnpm install        # or npm install
+npm install
 
 # Frontend
 cd ../frontend
-pnpm install        # or npm install
+npm install
 ```
 
 ### 3. Configure environment
@@ -300,13 +300,13 @@ EOF
 cd backend
 
 # Generate the Prisma client
-pnpm prisma generate
+npx prisma generate
 
 # Run migrations (creates tables in PostgreSQL)
-pnpm prisma migrate dev
+npx prisma migrate dev
 
 # Seed admin user + default home screen
-pnpm db:seed
+npm run db:seed
 ```
 
 ### 5. Start the application
@@ -316,13 +316,13 @@ Open **two terminal windows**:
 ```bash
 # Terminal 1 — Backend (NestJS on port 3001)
 cd backend
-pnpm start:dev
+npm run start:dev
 ```
 
 ```bash
 # Terminal 2 — Frontend (Next.js on port 3000)
 cd frontend
-pnpm dev
+npm run dev
 ```
 
 ### 6. Open the app
@@ -366,23 +366,23 @@ All endpoints are served by the NestJS backend (default `http://localhost:3001`)
 
 ### Backend (`backend/`)
 
-| Script          | Command                   | Description                                        |
-| --------------- | ------------------------- | -------------------------------------------------- |
-| Dev server      | `pnpm start:dev`          | Start NestJS with nodemon + ts-node (hot reload).  |
-| Build           | `pnpm build`              | Compile TypeScript to `dist/`.                     |
-| Start           | `pnpm start`              | Run the compiled production build.                 |
-| Prisma generate | `pnpm prisma generate`    | Regenerate the Prisma client after schema changes. |
-| Migrate         | `pnpm prisma migrate dev` | Create and apply new migrations.                   |
-| Seed            | `pnpm db:seed`            | Seed admin user and default home screen.           |
+| Script          | Command                  | Description                                        |
+| --------------- | ------------------------ | -------------------------------------------------- |
+| Dev server      | `npm run start:dev`      | Start NestJS with nodemon + ts-node (hot reload).  |
+| Build           | `npm run build`          | Compile TypeScript to `dist/`.                     |
+| Start           | `npm start`              | Run the compiled production build.                 |
+| Prisma generate | `npx prisma generate`    | Regenerate the Prisma client after schema changes. |
+| Migrate         | `npx prisma migrate dev` | Create and apply new migrations.                   |
+| Seed            | `npm run db:seed`        | Seed admin user and default home screen.           |
 
 ### Frontend (`frontend/`)
 
-| Script     | Command      | Description                            |
-| ---------- | ------------ | -------------------------------------- |
-| Dev server | `pnpm dev`   | Start Next.js dev server on port 3000. |
-| Build      | `pnpm build` | Production build.                      |
-| Start      | `pnpm start` | Serve the production build.            |
-| Lint       | `pnpm lint`  | Run ESLint.                            |
+| Script     | Command         | Description                            |
+| ---------- | --------------- | -------------------------------------- |
+| Dev server | `npm run dev`   | Start Next.js dev server on port 3000. |
+| Build      | `npm run build` | Production build.                      |
+| Start      | `npm start`     | Serve the production build.            |
+| Lint       | `npm run lint`  | Run ESLint.                            |
 
 ---
 
