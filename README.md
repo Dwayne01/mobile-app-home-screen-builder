@@ -404,4 +404,4 @@ All endpoints are served by the NestJS backend (default `http://localhost:3001`)
 
 ## Decision Log
 
-See [frontend/DECISION_LOG.md](./frontend/DECISION_LOG.md) for detailed notes on AI usage, changes/rejections, and improvement ideas.
+See [DECISION_LOG.md](./DECISION_LOG.md) for detailed notes on AI usage, changes/rejections, and improvement ideas.
